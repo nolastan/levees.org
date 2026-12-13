@@ -40,7 +40,7 @@ Claude follows are in `AGENTS.md`, `docs/working-with-sandy.md` and `.claude/ski
     PDFs.
   - Network access must reach rubygems.org and the npm registry (to build), github.com,
     and, so Claude can check pages itself before showing her, `*.netlify.app` and the
-    live domain (`learn.levees.org` now, `levees.org` after the switch). If the default
+    live domain (`levees.org`). If the default
     "trusted" list blocks those, add them or use full access.
 
 ## 3. Netlify (previews only)

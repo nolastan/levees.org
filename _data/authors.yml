@@ -1,0 +1,6 @@
+# WordPress authors, keyed by the name in a post's `author:`.
+# Their archives live at /author/<slug>/ (and /author/<slug>/feed/), as on WordPress.
+"S. Rosenthal": { slug: s-rosenthal, id: 2 }
+"KC Costa": { slug: kc-costa, id: 4 }
+"Dr. Levine": { slug: dr-levine, id: 3 }
+"admin": { slug: admin, id: 1 }

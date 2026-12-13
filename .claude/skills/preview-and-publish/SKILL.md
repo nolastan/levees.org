@@ -11,8 +11,8 @@ is invisible to her: she sees a preview link, a question, and a "it's live" link
 How publishing works (for you, never for her): each change is a pull request on
 `nolastan/levees.org`. Netlify builds a **deploy preview** for every pull request.
 Merging into `main` runs `.github/workflows/deploy.yml`, which publishes the site to
-GitHub Pages at the domain in the `CNAME` file (that file is the live address; it may
-still be `learn.levees.org` before the switch from WordPress). Her changes need no one
+GitHub Pages at https://levees.org (the custom domain is set in the repository's Pages
+settings; the `CNAME` file only records it). Her changes need no one
 else's approval: her clear yes is the approval.
 
 ## 1. Start from the live version

@@ -1,7 +1,10 @@
 # Rebuilds the WordPress pieces of levees.org that a plain Jekyll site lacks:
 #   * archive pages with WordPress's URLs and three posts per page
 #     (/blog/, /category/<slug>/, /tag/<slug>/, /YYYY/, /YYYY/MM/, /YYYY/MM/DD/,
-#     each with /page/N/ after the first page);
+#     each with /page/N/ after the first page), and author archives (/author/<slug>/);
+#   * RSS feeds for each category, tag and author (/category/<slug>/feed/ ...) and
+#     the other addresses WordPress answered for feeds, sitemaps and /page/N/, so
+#     old links keep working after the move from WordPress;
 #   * Liquid filters for WordPress's date formats.
 #
 # The page markup lives in _layouts/archive.html; this file only decides which
@@ -41,6 +44,41 @@ module LeveesOrg
                  "paged_class" => "tag-paged")
       end
 
+      (site.data["authors"] || {}).each do |name, author|
+        list = posts.select { |p| p.data["author"] == name }
+        next if list.empty?
+        slug = author["slug"]
+        paginate(site, "/author/#{slug}/", list,
+                 "archive_type" => "author", "archive_name" => name,
+                 "body_base" => ["archive", "author", "author-#{slug}", "author-#{author['id']}"],
+                 "paged_class" => "author-paged")
+        feed(site, "/author/#{slug}/feed/", list, "#{name} | #{SITE_NAME}")
+      end
+
+      (site.data["categories"] || {}).each do |slug, cat|
+        list = posts.select { |p| Array(p.data["categories"]).include?(slug) }
+        feed(site, "/category/#{slug}/feed/", list, "#{cat['name']} | #{SITE_NAME}") unless list.empty?
+      end
+      (site.data["tags"] || {}).each do |slug, tag|
+        list = posts.select { |p| Array(p.data["tags"]).include?(slug) }
+        feed(site, "/tag/#{slug}/feed/", list, "#{tag['name']} | #{SITE_NAME}") unless list.empty?
+      end
+      # Other addresses WordPress answered for the main feed.
+      %w[/feed/rss2/ /feed/atom/ /rss/].each { |dir| feed(site, dir, posts, SITE_NAME, "/feed/") }
+
+      # WordPress showed the home page again at /page/2/, /page/3/, ...
+      (2..(posts.size.to_f / PER_PAGE).ceil).each { |n| redirect(site, "/page/#{n}/", "/") }
+
+      # Sitemap addresses from WordPress and its SEO plugin, which search engines
+      # may still have on file. Each points to the one real sitemap.
+      %w[sitemap_index wp-sitemap post-sitemap page-sitemap levees_facts-sitemap
+         category-sitemap post_tag-sitemap].each do |name|
+        page = Jekyll::PageWithoutAFile.new(site, site.source, "/", "#{name}.xml")
+        page.content = %(<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n\t<sitemap><loc>#{site.config['url']}/sitemap.xml</loc></sitemap>\n</sitemapindex>\n)
+        page.data.merge!("layout" => nil, "sitemap" => false)
+        site.pages << page
+      end
+
       date_base = { "archive_type" => "date", "body_base" => ["archive", "date"], "paged_class" => "date-paged" }
       posts.group_by { |p| p.date.strftime("%Y") }.each do |y, list|
         paginate(site, "/#{y}/", list, date_base.merge("archive_name" => y))
@@ -55,6 +93,25 @@ module LeveesOrg
     end
 
     private
+
+    # An RSS feed of `list` at `dir` (see _includes/rss.xml).
+    def feed(site, dir, list, title, self_path = dir)
+      page = Jekyll::PageWithoutAFile.new(site, site.source, dir, "index.xml")
+      page.content = "{%- assign feed_posts = page.feed_list -%}{%- assign feed_title = page.feed_title_text -%}" \
+                     "{%- assign feed_self = page.feed_self_path -%}{% include rss.xml %}"
+      page.data.merge!("layout" => nil, "sitemap" => false, "permalink" => dir)
+      page.data["feed_list"] = list
+      page.data["feed_title_text"] = title
+      page.data["feed_self_path"] = self_path
+      site.pages << page
+    end
+
+    # A tiny page that sends visitors from an old WordPress address to `to`.
+    def redirect(site, dir, to)
+      page = Jekyll::PageWithoutAFile.new(site, site.source, dir, "index.html")
+      page.data.merge!("layout" => "redirect", "redirect_to" => to, "sitemap" => false)
+      site.pages << page
+    end
 
     def paginate(site, base, list, info)
       pages = list.each_slice(PER_PAGE).to_a

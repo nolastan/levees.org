@@ -63,7 +63,7 @@ Visitors shouldn't notice the move.
 | `reference/` | **Not published.** Unreviewed draft material from the retired learn.levees.org experiment. See `reference/README.md`. |
 | `scripts/find_page.py` | Finds the file behind a web address or a few title words: `python3 scripts/find_page.py https://levees.org/donate/`. |
 | `scripts/check.sh` | Checks changed posts and pages (`scripts/check_content.py`), then builds the site. Run before every publish. |
-| `docs/` | **Not published.** `working-with-sandy.md` (how to help Sandy) and `setup-for-stan.md` (one-time account setup). |
+| `docs/` | **Not published.** `working-with-sandy.md` (how to help Sandy), `setup-for-stan.md` (one-time account setup) and `cutover.md` (switching levees.org from WordPress). |
 | `.claude/skills/` | Step-by-step instructions for Sandy's kinds of requests (see above). |
 | `netlify.toml` | Deploy previews on Netlify: every pull request gets a preview site. |
 | `scripts/import_wordpress.py` | The one-time WordPress import, kept as a record. Don't re-run it over edited content. |
